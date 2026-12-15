@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿
 # 🌸 Connectify – Social Media Web Application
 
@@ -118,3 +119,7 @@ B.Tech – Computer Science and Engineering
 ## 📌 Project Status
 
 Completed – Main features and mobile responsiveness tested.
+=======
+# Connectify
+A Django-based social media platform with posts, reels, stories, messaging and notifications.
+>>>>>>> origin/main
