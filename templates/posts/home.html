@@ -1,0 +1,150 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Home | Connectify{% endblock %}
+
+{% block content %}
+
+<div class="home-heading">
+    <h1>Welcome to Connectify ✨</h1>
+    <p style="color:#9999b3;">Connect with friends and share your moments.</p>
+</div>
+
+<!-- Instagram Style Stories -->
+<div class="card">
+    <h3>Stories</h3>
+
+    <div style="display:flex !important; flex-wrap:nowrap !important; align-items:flex-start; gap:18px; overflow-x:auto; width:100%; padding:15px 5px;">
+
+        <!-- Create Story -->
+        <div style="flex:0 0 75px; width:75px; text-align:center;">
+            <a href="{% url 'create_story' %}" style="display:flex; flex-direction:column; align-items:center; gap:8px; text-decoration:none;">
+                <div style="width:68px; height:68px; min-width:68px; border-radius:50%; background:#8b5cf6; display:flex; align-items:center; justify-content:center; color:white; font-size:32px; border:3px solid #ec4899; box-sizing:border-box;">
+                    +
+                </div>
+                <small style="color:#ddd; font-size:11px;">Create Story</small>
+            </a>
+        </div>
+
+        <!-- Uploaded Stories -->
+        {% for story in stories %}
+        <div style="flex:0 0 75px; width:75px; text-align:center;">
+            <a href="{% url 'stories' %}" style="display:flex; flex-direction:column; align-items:center; gap:8px; text-decoration:none;">
+
+                <img src="{{ story.image.url }}"
+                     alt="Story"
+                     style="display:block !important; width:68px !important; height:68px !important; min-width:68px !important; max-width:68px !important; min-height:68px !important; max-height:68px !important; border-radius:50% !important; object-fit:cover !important; border:3px solid #ec4899; padding:3px; box-sizing:border-box;">
+
+                <small style="color:#ddd; font-size:11px; max-width:75px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    {{ story.user.username }}
+                </small>
+
+            </a>
+        </div>
+        {% empty %}
+        <p style="color:#9999b3;">No stories yet. Be the first!</p>
+        {% endfor %}
+
+    </div>
+</div>
+
+<!-- Create Post -->
+<div class="form-card">
+    <h3>✏️ Create a Post</h3>
+
+    <form method="POST" action="{% url 'create_post' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <textarea name="caption" rows="3" placeholder="What's on your mind?"></textarea>
+
+        <label>Upload Image</label>
+        <input type="file" name="image" accept="image/*">
+
+        <label>Upload Video</label>
+        <input type="file" name="video" accept="video/*">
+
+        <label style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" name="is_reel" style="width:auto;">
+            Publish as Reel
+        </label>
+
+        <button type="submit">Share Post 🚀</button>
+    </form>
+</div>
+
+<!-- Feed -->
+<h2>📰 Your Feed</h2>
+
+{% for post in posts %}
+<div class="post-card">
+
+    <div class="post-header">
+        <div>
+            <a href="{% url 'profile' post.user.username %}">
+                <strong>@{{ post.user.username }}</strong>
+            </a>
+            <p style="color:#9999b3;font-size:12px;">
+                {{ post.created_at|timesince }} ago
+            </p>
+        </div>
+    </div>
+
+    {% if post.caption %}
+        <p style="margin:15px 0;">{{ post.caption }}</p>
+    {% endif %}
+
+    {% if post.image %}
+        <img class="post-image" src="{{ post.image.url }}" alt="Post image">
+    {% endif %}
+
+    {% if post.video %}
+        <video class="post-video" controls>
+            <source src="{{ post.video.url }}">
+        </video>
+    {% endif %}
+
+    <div class="post-actions">
+
+        <form method="POST" action="{% url 'like_post' post.id %}">
+            {% csrf_token %}
+            <button type="submit">❤️ {{ post.likes.count }} Likes</button>
+        </form>
+
+        <form method="POST" action="{% url 'toggle_bookmark' post.id %}">
+            {% csrf_token %}
+            <button type="submit">🔖 Save</button>
+        </form>
+
+    </div>
+
+    <div class="comments-section">
+        <h4>Comments ({{ post.comments.count }})</h4>
+
+        {% for comment in post.comments.all %}
+        <p style="margin:10px 0;">
+            <a href="{% url 'profile' comment.user.username %}">
+                <strong>@{{ comment.user.username }}</strong>
+            </a>
+            {{ comment.text }}
+        </p>
+        {% empty %}
+        <p style="color:#9999b3;">No comments yet.</p>
+        {% endfor %}
+
+        <form method="POST" action="{% url 'add_comment' post.id %}" style="display:flex;gap:8px;margin-top:15px;">
+            {% csrf_token %}
+            <input type="text" name="text" placeholder="Write a comment..." required>
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+</div>
+
+{% empty %}
+<div class="card">
+    <h3>No posts available 😔</h3>
+    <p style="color:#9999b3;">Follow people or create your first post!</p>
+</div>
+{% endfor %}
+
+{% endblock %}

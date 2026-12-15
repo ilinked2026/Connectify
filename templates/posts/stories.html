@@ -1,0 +1,39 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📸 Stories</h2>
+    <p>See what people are sharing.</p>
+</div>
+
+<div class="card">
+    <h3>Share Your Story</h3>
+    <a href="{% url 'create_story' %}" class="btn btn-primary">
+        + Create Story
+    </a>
+</div>
+
+<div class="stories-grid">
+    {% for story in stories %}
+        <div class="card story-card">
+            <div class="story-user">
+                <strong>{{ story.user.username }}</strong>
+                <small>{{ story.created_at|timesince }} ago</small>
+            </div>
+
+            {% if story.image %}
+                <img src="{{ story.image.url }}" alt="Story">
+            {% endif %}
+
+            {% if story.caption %}
+                <p>{{ story.caption }}</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="card">
+            <p>No active stories right now.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

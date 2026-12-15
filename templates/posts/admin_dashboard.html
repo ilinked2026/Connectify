@@ -1,0 +1,51 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>⚙️ Admin Dashboard</h2>
+    <p>Connectify platform overview</p>
+</div>
+
+<div class="dashboard-grid">
+
+    <div class="dashboard-card">
+        <h3>👥 Total Users</h3>
+        <h1>{{ total_users }}</h1>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>📝 Total Posts</h3>
+        <h1>{{ total_posts }}</h1>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>💬 Total Comments</h3>
+        <h1>{{ total_comments }}</h1>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>❤️ Total Likes</h3>
+        <h1>{{ total_likes }}</h1>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>🎬 Total Reels</h3>
+        <h1>{{ total_reels }}</h1>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>📸 Total Stories</h3>
+        <h1>{{ total_stories }}</h1>
+    </div>
+
+</div>
+
+<div class="card">
+    <h3>Admin Management</h3>
+    <p>Manage users, posts and other platform data.</p>
+    <a href="/admin/" class="btn btn-primary">
+        Open Django Admin Panel →
+    </a>
+</div>
+{% endblock %}

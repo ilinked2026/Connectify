@@ -1,0 +1,27 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="create-post-container card">
+    <h2>📸 Create Your Story</h2>
+    <p>Share a moment with your followers. Stories disappear after 24 hours.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Select Story Image</label>
+        <input type="file" name="image" accept="image/*" required>
+
+        <label>Caption</label>
+        <textarea name="caption" placeholder="Write something about your story..." rows="4"></textarea>
+
+        <button type="submit" class="btn btn-primary">
+            Upload Story
+        </button>
+    </form>
+
+    <a href="{% url 'home' %}" class="btn">Back to Home</a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,47 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>🔖 Saved Posts</h2>
+    <p>Your bookmarked posts in one place.</p>
+</div>
+
+<div class="feed-container">
+    {% for bookmark in bookmarks %}
+        <div class="post-card">
+            <div class="post-header">
+                <a href="{% url 'profile' bookmark.post.user.username %}">
+                    <strong>@{{ bookmark.post.user.username }}</strong>
+                </a>
+                <small>{{ bookmark.post.created_at|timesince }} ago</small>
+            </div>
+
+            {% if bookmark.post.caption %}
+                <p>{{ bookmark.post.caption }}</p>
+            {% endif %}
+
+            {% if bookmark.post.image %}
+                <img src="{{ bookmark.post.image.url }}" alt="Post image" class="post-image">
+            {% endif %}
+
+            {% if bookmark.post.video %}
+                <video controls class="post-image">
+                    <source src="{{ bookmark.post.video.url }}">
+                </video>
+            {% endif %}
+
+            <form method="POST" action="{% url 'toggle_bookmark' bookmark.post.id %}">
+                {% csrf_token %}
+                <button type="submit">Remove Bookmark</button>
+            </form>
+        </div>
+    {% empty %}
+        <div class="card">
+            <h3>No saved posts yet</h3>
+            <p>Posts you bookmark will appear here.</p>
+            <a href="{% url 'home' %}">Explore Posts</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Messages | Connectify{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>💬 Messages</h2>
+        <p>Your conversations</p>
+    </div>
+</div>
+
+<div class="inbox-container">
+
+    {% for conversation in conversations %}
+
+        <a href="{% url 'conversation' conversation.user.username %}"
+           class="conversation-card">
+
+            <div class="conversation-avatar">
+                {% if conversation.user.profile.profile_picture %}
+                    <img
+                        src="{{ conversation.user.profile.profile_picture.url }}"
+                        alt="{{ conversation.user.username }}"
+                    >
+                {% else %}
+                    {{ conversation.user.username|first|upper }}
+                {% endif %}
+            </div>
+
+            <div class="conversation-info">
+                <strong>@{{ conversation.user.username }}</strong>
+
+                {% if conversation.last_message.shared_post %}
+                    <p>📎 Shared a post</p>
+                {% else %}
+                    <p>
+                        {% if conversation.last_message.sender == request.user %}
+                            You:
+                        {% endif %}
+                        {{ conversation.last_message.text|default:"Shared a post"|truncatechars:45 }}
+                    </p>
+                {% endif %}
+
+                <small>
+                    {{ conversation.last_message.created_at|timesince }} ago
+                </small>
+            </div>
+
+            {% if conversation.unread_count > 0 %}
+                <span class="unread-badge">
+                    {{ conversation.unread_count }}
+                </span>
+            {% endif %}
+
+        </a>
+
+    {% empty %}
+
+        <div class="card">
+            <h3>💬 No conversations yet</h3>
+            <p>Visit someone's profile and start connecting!</p>
+            <a href="{% url 'search' %}" class="btn btn-primary">
+                Find People
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

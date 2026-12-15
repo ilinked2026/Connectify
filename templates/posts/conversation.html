@@ -1,0 +1,135 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Chat | Connectify{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h2>💬 @{{ other_user.username }}</h2>
+    <a href="{% url 'inbox' %}">← Back to Inbox</a>
+</div>
+
+<div class="chat-container">
+
+    <div class="chat-messages" id="chatMessages">
+
+        {% for message in conversation_messages %}
+
+            <div class="message-bubble {% if message.sender == request.user %}my-message{% else %}other-message{% endif %}">
+
+                <strong>
+                    {% if message.sender == request.user %}
+                        You
+                    {% else %}
+                        @{{ message.sender.username }}
+                    {% endif %}
+                </strong>
+
+                {% if message.text %}
+                    <p>{{ message.text }}</p>
+                {% endif %}
+
+                {% if message.shared_post %}
+                    <div class="shared-post">
+                        <p>📎 Shared a post by @{{ message.shared_post.user.username }}</p>
+
+                        {% if message.shared_post.image %}
+                            <img src="{{ message.shared_post.image.url }}" alt="Shared post">
+                        {% endif %}
+
+                        {% if message.shared_post.video %}
+                            <video controls>
+                                <source src="{{ message.shared_post.video.url }}">
+                            </video>
+                        {% endif %}
+
+                        <p>{{ message.shared_post.caption }}</p>
+                    </div>
+                {% endif %}
+
+                <small>{{ message.created_at|date:"d M, h:i A" }}</small>
+
+            </div>
+
+        {% empty %}
+            <p class="empty-state">No messages yet. Say hello! 👋</p>
+        {% endfor %}
+
+    </div>
+
+    <form method="POST" class="chat-input-form">
+        {% csrf_token %}
+
+        <textarea
+            name="text"
+            placeholder="Write a message..."
+            rows="2"
+        ></textarea>
+
+        <select name="shared_post">
+            <option value="">Share a post or reel (optional)</option>
+
+            {% for post in shareable_posts %}
+                <option value="{{ post.id }}">
+                    {{ post.user.username }} - {{ post.caption|truncatechars:35 }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary">
+            Send ➤
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chatMessages = document.getElementById("chatMessages");
+
+    // Open chat at the latest message
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    // Automatically check for new messages every 3 seconds
+    setInterval(async function () {
+
+        try {
+            const wasAtBottom =
+                chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 100;
+
+            const response = await fetch(window.location.href, {
+                cache: "no-store"
+            });
+
+            if (!response.ok) return;
+
+            const html = await response.text();
+
+            const parser = new DOMParser();
+            const newPage = parser.parseFromString(html, "text/html");
+
+            const updatedMessages = newPage.getElementById("chatMessages");
+
+            if (updatedMessages &&
+                chatMessages.innerHTML !== updatedMessages.innerHTML) {
+
+                chatMessages.innerHTML = updatedMessages.innerHTML;
+
+                if (wasAtBottom) {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+
+        } catch (error) {
+            console.log("Chat update error:", error);
+        }
+
+    }, 3000);
+
+});
+</script>
+
+{% endblock %}

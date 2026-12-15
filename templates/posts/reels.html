@@ -1,0 +1,62 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Reels | Connectify{% endblock %}
+
+{% block content %}
+
+<h1>🎬 Connectify Reels</h1>
+<p style="color:#9999b3;margin-bottom:25px;">
+    Discover short videos shared by the community.
+</p>
+
+<div class="reels-container">
+
+    {% for reel in reels %}
+    <div class="post-card">
+
+        <div class="post-header">
+            <a href="{% url 'profile' reel.user.username %}">
+                <strong>@{{ reel.user.username }}</strong>
+            </a>
+            <small style="color:#9999b3;">
+                {{ reel.created_at|timesince }} ago
+            </small>
+        </div>
+
+        {% if reel.video %}
+        <video class="post-video" controls playsinline preload="metadata">
+            <source src="{{ reel.video.url }}">
+            Your browser does not support video.
+        </video>
+        {% endif %}
+
+        {% if reel.caption %}
+        <p style="margin:15px 0;">{{ reel.caption }}</p>
+        {% endif %}
+
+        <div class="post-actions">
+            <form method="POST" action="{% url 'like_post' reel.id %}">
+                {% csrf_token %}
+                <button type="submit">❤️ {{ reel.likes.count }} Likes</button>
+            </form>
+
+            <form method="POST" action="{% url 'toggle_bookmark' reel.id %}">
+                {% csrf_token %}
+                <button type="submit">🔖 Save</button>
+            </form>
+        </div>
+
+    </div>
+
+    {% empty %}
+    <div class="card">
+        <h3>No Reels Yet 🎥</h3>
+        <p>Upload a video as a Reel to see it here.</p>
+        <a href="{% url 'home' %}" class="btn">Create a Reel</a>
+    </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

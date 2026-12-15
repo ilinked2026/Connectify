@@ -1,0 +1,48 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h2>🔔 Notifications</h2>
+    <p>Stay updated with your activity.</p>
+</div>
+
+<div class="notifications-container">
+
+    {% for notification in notifications %}
+        <div class="notification-card">
+
+            <div class="notification-content">
+                <strong>
+                    <a href="{% url 'profile' notification.sender.username %}">
+                        @{{ notification.sender.username }}
+                    </a>
+                </strong>
+
+                {% if notification.notification_type == 'like' %}
+                    liked your post ❤️
+
+                {% elif notification.notification_type == 'comment' %}
+                    commented on your post 💬
+
+                {% elif notification.notification_type == 'follow' %}
+                    started following you 👥
+
+                {% else %}
+                    sent you a notification 🔔
+                {% endif %}
+            </div>
+
+            <small>{{ notification.created_at|timesince }} ago</small>
+
+        </div>
+
+    {% empty %}
+        <div class="card">
+            <h3>You're all caught up! 🎉</h3>
+            <p>No notifications yet.</p>
+        </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

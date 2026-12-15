@@ -1,0 +1,84 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Connectify{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/script.js' %}" defer></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a href="{% url 'home' %}" class="brand">
+            <span class="brand-icon">C</span>
+            <span>Connectify</span>
+        </a>
+
+        {% if user.is_authenticated %}
+        <nav class="navigation">
+            <a href="{% url 'home' %}">🏠 Home</a>
+            <a href="{% url 'reels' %}">🎬 Reels</a>
+            <a href="{% url 'search' %}">🔍 Search</a>
+            <a href="{% url 'create_post' %}">➕ Create Post</a>
+            <a href="{% url 'stories' %}">⭕ Stories</a>
+            <a href="{% url 'bookmarks' %}">🔖 Saved</a>
+            <a href="{% url 'inbox' %}">💬 Messages</a>
+            <a href="{% url 'notifications' %}">🔔 Notifications</a>
+            <a href="{% url 'profile' user.username %}">👤 My Profile</a>
+            <a href="{% url 'edit_profile' %}">⚙️ Settings</a>
+
+            {% if user.is_staff %}
+            <a href="{% url 'admin_dashboard' %}">📊 Admin Dashboard</a>
+            {% endif %}
+
+            <a href="{% url 'logout' %}" class="logout-link">↪ Logout</a>
+        </nav>
+        {% else %}
+        <nav class="navigation">
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Create Account</a>
+        </nav>
+        {% endif %}
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="mobile-brand">✨ Connectify</div>
+
+            {% if user.is_authenticated %}
+            <form action="{% url 'search' %}" method="GET" class="top-search">
+                <input type="search" name="q" placeholder="Search people...">
+                <button type="submit">Search</button>
+            </form>
+            {% endif %}
+        </header>
+
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <section class="page-content">
+            {% block content %}{% endblock %}
+        </section>
+
+        <footer class="footer">
+            © 2026 Connectify | Connect. Share. Discover.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
